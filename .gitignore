@@ -1,0 +1,8 @@
+models/
+*.gguf
+data/captures/
+__pycache__/
+*.pyc
+.env
+.venv/
+bench/results/*.raw
