@@ -56,5 +56,6 @@ webcam → perception(역할별)
 ## 현재 상태
 - Phase 0 완료 (2026-11-30). 웹캠 실물 OCR 측정은 Phase 2로 연기
 - Phase 1 완료 (2026-11-30). QR 규격(docs/QR_SPEC.md), 프로토콜 스키마, 규칙 엔진(docs/RULES.md), 시뮬레이터, 라벨 생성기
-- Phase 1.1 완료 (2026-11-30). 검토 반영: 확인 지점 잠금·영점/옮겨 담기, 작업자·교정·제품 라벨 QR, 보호구 확인 시점(start_only/continuous), pH 과적정, mix 단계. 시나리오 18개, pytest 133개 통과
-- 다음: Phase 2 (reagent 모듈부터: 웹캠 QR → 스캔 이벤트, 손에 든 병 QR 지속 확인, OCR 교차 확인, 정확도·지연 측정)
+- Phase 1.1 완료 (2026-11-30). 검토 반영: 확인 지점 잠금·영점/옮겨 담기, 작업자·교정·제품 라벨 QR, 보호구 확인 시점(start_only/continuous), pH 과적정, mix 단계. 규칙 19개·사유코드 34개, 시나리오 18개, pytest 133개 통과
+- MIT 라이선스 추가, GitHub(origin/main)에 push 완료 (2026-11-30)
+- 다음: Phase 2a (실시간 QR → 이벤트, 손에 든 병 확인, SOURCE_UNVERIFIED/WRONG_SOURCE 규칙, live_reagent.py 데모, EVAL_REAGENT.md). 세부 할 일과 준비물은 docs/NEXT.md
