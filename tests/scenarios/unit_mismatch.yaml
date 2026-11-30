@@ -1,0 +1,18 @@
+name: unit_mismatch
+description: The scale is set to mg, then shows an unknown unit; neither is converted or accepted.
+protocol: ../../protocols/pbs_1x_1L.yaml
+inventory: ../../protocols/demo_labels.yaml
+today: 2026-11-30
+prelude: preludes/ready_to_weigh.yaml
+events:
+  - {t: 30, type: reagent_scanned, label: NACL_L2611}
+  - {t: 32, type: display_reading, value: 0.00, unit: g, source: scale}
+  - {t: 35, type: display_reading, value: 8000, unit: mg, source: scale}
+  - {t: 36, type: display_reading, value: 40, unit: ct, source: scale}
+  - {t: 40, type: display_reading, value: 8.00, unit: g, source: scale}
+expected:
+  - {t: 30, level: OK,   code: REAGENT_ACCEPTED, step: weigh}
+  - {t: 32, level: OK,   code: TARE_CONFIRMED,   step: weigh}
+  - {t: 35, level: WARN, code: UNIT_MISMATCH,    step: weigh, evidence: {checkpoint: mass_nacl}}
+  - {t: 36, level: WARN, code: UNIT_MISMATCH,    step: weigh, evidence: {checkpoint: null}}
+  - {t: 40, level: OK,   code: CHECKPOINT_MET,   step: weigh}

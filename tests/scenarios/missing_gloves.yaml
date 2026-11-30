@@ -1,25 +1,35 @@
 name: missing_gloves
-description: No gloves at the start; a low-confidence observation is ignored; gloves are taken off mid-procedure.
+description: >
+  No gloves and no goggles seen at the start; a low-confidence observation is ignored. Later the lab coat
+  is reported off (start_only item, ignored after the start check) and gloves are taken off (continuous, STOP).
 protocol: ../../protocols/pbs_1x_1L.yaml
-inventory: ../../protocols/demo_reagents.yaml
+inventory: ../../protocols/demo_labels.yaml
 today: 2026-11-30
 events:
-  - {t: 0,  type: ppe_observed, item: gloves,   present: false, confidence: 0.9}
-  - {t: 1,  type: ppe_observed, item: lab_coat, present: true,  confidence: 0.9}
-  - {t: 2,  type: ppe_observed, item: goggles,  present: true,  confidence: 0.9}
-  - {t: 5,  type: user_next}
-  - {t: 8,  type: ppe_observed, item: gloves,   present: true,  confidence: 0.3}
-  - {t: 10, type: ppe_observed, item: gloves,   present: true,  confidence: 0.9}
-  - {t: 12, type: user_next}
-  - {t: 15, type: ppe_observed, item: gloves,   present: false, confidence: 0.8}
-  - {t: 16, type: ppe_observed, item: gloves,   present: false, confidence: 0.8}
-  - {t: 20, type: ppe_observed, item: gloves,   present: true,  confidence: 0.9}
+  - {t: 0,  type: qr_scanned, label: OP_0001}
+  - {t: 1,  type: ppe_observed, item: gloves,   present: false, confidence: 0.9}
+  - {t: 2,  type: ppe_observed, item: lab_coat, present: true,  confidence: 0.9}
+  - {t: 4,  type: user_next}
+  - {t: 5,  type: ppe_observed, item: goggles,  present: true,  confidence: 0.9}
+  - {t: 6,  type: ppe_observed, item: gloves,   present: true,  confidence: 0.3}
+  - {t: 7,  type: ppe_observed, item: gloves,   present: true,  confidence: 0.9}
+  - {t: 8,  type: user_next}
+  - {t: 9,  type: user_next}
+  - {t: 10, type: ppe_observed, item: lab_coat, present: false, confidence: 0.9}
+  - {t: 11, type: ppe_observed, item: gloves,   present: false, confidence: 0.8}
+  - {t: 12, type: ppe_observed, item: gloves,   present: false, confidence: 0.8}
+  - {t: 13, type: user_next}
+  - {t: 14, type: ppe_observed, item: gloves,   present: true,  confidence: 0.9}
 expected:
-  - {t: 0,  level: STOP, code: PPE_MISSING,   step: ppe_check, evidence: {items: [gloves]}}
-  - {t: 1,  level: OK,   code: PPE_CONFIRMED, step: ppe_check}
-  - {t: 2,  level: OK,   code: PPE_CONFIRMED, step: ppe_check}
-  - {t: 5,  level: STOP, code: PPE_MISSING,   step: ppe_check, evidence: {items: [gloves]}}
-  - {t: 10, level: OK,   code: PPE_CONFIRMED, step: ppe_check}
-  - {t: 12, level: OK,   code: STEP_ADVANCED, step: ppe_check}
-  - {t: 15, level: STOP, code: PPE_MISSING,   step: reagent_check, evidence: {items: [gloves]}}
-  - {t: 20, level: OK,   code: PPE_CONFIRMED, step: reagent_check}
+  - {t: 0,  level: OK,   code: OPERATOR_IDENTIFIED,   step: operator_id}
+  - {t: 2,  level: OK,   code: PPE_CONFIRMED,         step: operator_id}
+  - {t: 4,  level: STOP, code: PPE_MISSING,           step: operator_id, evidence: {items: [gloves]}}
+  - {t: 4,  level: STOP, code: PPE_UNCONFIRMED,       step: operator_id, evidence: {items: [goggles]}}
+  - {t: 5,  level: OK,   code: PPE_CONFIRMED,         step: operator_id}
+  - {t: 7,  level: OK,   code: PPE_CONFIRMED,         step: operator_id}
+  - {t: 8,  level: OK,   code: STEP_ADVANCED,         step: operator_id}
+  - {t: 9,  level: OK,   code: STEP_ADVANCED,         step: ppe_check}
+  - {t: 11, level: STOP, code: PPE_MISSING,           step: reagent_check, evidence: {items: [gloves]}}
+  - {t: 13, level: STOP, code: CHECKPOINT_INCOMPLETE, step: reagent_check}
+  - {t: 13, level: STOP, code: PPE_MISSING,           step: reagent_check, evidence: {items: [gloves]}}
+  - {t: 14, level: OK,   code: PPE_CONFIRMED,         step: reagent_check}

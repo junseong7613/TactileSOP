@@ -1,29 +1,13 @@
 name: normal_flow
-description: Full 1X PBS run with no violations.
+description: Full 1X PBS run with no violations, ending with a matching product label.
 protocol: ../../protocols/pbs_1x_1L.yaml
-inventory: ../../protocols/demo_reagents.yaml
+inventory: ../../protocols/demo_labels.yaml
 today: 2026-11-30
-prelude: preludes/ready_to_dissolve.yaml
+prelude: preludes/ready_to_label.yaml
 events:
-  - {t: 120, type: reagent_scanned, label: WATER_L2611}
-  - {t: 130, type: display_reading, value: 800, unit: mL, source: manual}
-  - {t: 240, type: user_next}
-  - {t: 250, type: reagent_scanned, label: HCL_L2608}
-  - {t: 260, type: display_reading, value: 7.41, unit: pH, source: ph_meter}
-  - {t: 270, type: user_next}
-  - {t: 280, type: reagent_scanned, label: WATER_L2611}
-  - {t: 290, type: display_reading, value: 1000, unit: mL, source: manual}
-  - {t: 300, type: user_next}
-  - {t: 310, type: timer_tick}
-  - {t: 320, type: user_next}
+  - {t: 350, type: timer_tick}
+  - {t: 360, type: qr_scanned, label: PBS_261130_01}
+  - {t: 370, type: user_next}
 expected:
-  - {t: 120, level: OK, code: REAGENT_ACCEPTED,  step: dissolve}
-  - {t: 130, level: OK, code: CHECKPOINT_MET,    step: dissolve, evidence: {checkpoint: vol_initial}}
-  - {t: 240, level: OK, code: STEP_ADVANCED,     step: dissolve, evidence: {to: ph_adjust}}
-  - {t: 250, level: OK, code: REAGENT_ACCEPTED,  step: ph_adjust}
-  - {t: 260, level: OK, code: CHECKPOINT_MET,    step: ph_adjust, evidence: {checkpoint: ph_final}}
-  - {t: 270, level: OK, code: STEP_ADVANCED,     step: ph_adjust, evidence: {to: bring_to_volume}}
-  - {t: 280, level: OK, code: REAGENT_ACCEPTED,  step: bring_to_volume}
-  - {t: 290, level: OK, code: CHECKPOINT_MET,    step: bring_to_volume, evidence: {checkpoint: vol_final}}
-  - {t: 300, level: OK, code: STEP_ADVANCED,     step: bring_to_volume, evidence: {to: label}}
-  - {t: 320, level: OK, code: PROTOCOL_COMPLETE, step: label}
+  - {t: 360, level: OK, code: PRODUCT_LABEL_CONFIRMED, step: label, operator: OP-0001}
+  - {t: 370, level: OK, code: PROTOCOL_COMPLETE,       step: label}

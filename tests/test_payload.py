@@ -3,8 +3,9 @@ from datetime import date
 import pytest
 
 from tactilesop.perception.reagent.payload import (QR_CHECKSUM_MISMATCH, QR_FIELD_MISSING, QR_PARSE_ERROR,
-                                                   PayloadError, ReagentPayload, checksum, encode_payload,
-                                                   parse_payload)
+                                                   CalibrationPayload, OperatorPayload, PayloadError,
+                                                   ProductPayload, ReagentPayload, checksum, encode_payload,
+                                                   encode_record, parse_payload)
 
 
 def _with_ck(body: str) -> str:
@@ -66,3 +67,42 @@ def test_truncated_payload_is_rejected():
     raw = encode_payload("NACL", "Sodium chloride", "L2611", "2027-06-30")
     r = parse_payload(raw[:-3])
     assert isinstance(r, PayloadError) and r.reason_code == QR_PARSE_ERROR
+
+
+def test_reagent_payload_has_no_type_field_and_explicit_type_is_accepted():
+    raw = encode_payload("NACL", "N", "L", "2027-01-01")
+    assert "type=" not in raw
+    p = parse_payload(_with_ck("TSOP1|type=reagent|id=NACL|name=N|lot=L|exp=2027-01-01"))
+    assert isinstance(p, ReagentPayload)
+
+
+def test_record_kinds_roundtrip():
+    op = parse_payload(encode_record("operator", {"operator": "OP-0001", "name": "Demo Operator A"}))
+    cal = parse_payload(encode_record("calibration", {"equipment_id": "PHM-01", "equipment_type": "ph_meter",
+                                                      "cal_date": "2026-11-15", "cal_due": "2026-12-15"}))
+    prod = parse_payload(encode_record("product", {"product": "1X PBS", "batch": "B|1", "prep_date": "2026-11-30",
+                                                   "use_by": "2026-12-30", "operator": "OP-0001"}))
+    assert isinstance(op, OperatorPayload) and op.operator == "OP-0001" and op.name == "Demo Operator A"
+    assert isinstance(cal, CalibrationPayload) and cal.cal_due == date(2026, 12, 15)
+    assert isinstance(prod, ProductPayload) and prod.batch == "B|1" and prod.prep_date == date(2026, 11, 30)
+
+
+@pytest.mark.parametrize("body, code", [
+    ("TSOP1|type=robot|x=1", QR_PARSE_ERROR),
+    ("TSOP1|type=operator|name=A", QR_FIELD_MISSING),
+    ("TSOP1|type=operator|operator=op 1", QR_PARSE_ERROR),
+    ("TSOP1|type=calibration|equipment_id=PHM-01|equipment_type=ph_meter|cal_date=2026-11-15", QR_FIELD_MISSING),
+    ("TSOP1|type=calibration|equipment_id=PHM-01|equipment_type=ph_meter|cal_date=2026-11-15|cal_due=soon",
+     QR_PARSE_ERROR),
+    ("TSOP1|type=product|product=P|batch=B|prep_date=2026-11-30|use_by=2026-12-30", QR_FIELD_MISSING),
+])
+def test_record_kind_errors(body, code):
+    r = parse_payload(_with_ck(body))
+    assert isinstance(r, PayloadError) and r.reason_code == code, r
+
+
+def test_encode_record_rejects_bad_input():
+    with pytest.raises(ValueError):
+        encode_record("operator", {"name": "no id"})
+    with pytest.raises(ValueError):
+        encode_record("operator", {"operator": "OP-1", "colour": "red"})

@@ -1,0 +1,20 @@
+name: tare_missing
+description: A weight is read without taring first; it is not counted until the scale is tared.
+protocol: ../../protocols/pbs_1x_1L.yaml
+inventory: ../../protocols/demo_labels.yaml
+today: 2026-11-30
+prelude: preludes/ready_to_weigh.yaml
+events:
+  - {t: 30, type: reagent_scanned, label: NACL_L2611}
+  - {t: 35, type: display_reading, value: 8.00, unit: g, source: scale}
+  - {t: 40, type: display_reading, value: 0.00, unit: g, source: scale}
+  - {t: 45, type: display_reading, value: 8.00, unit: g, source: scale}
+  - {t: 50, type: reagent_scanned, label: KCL_L2610}
+  - {t: 55, type: display_reading, value: 0.20, unit: g, source: scale}
+expected:
+  - {t: 30, level: OK,   code: REAGENT_ACCEPTED,   step: weigh}
+  - {t: 35, level: WARN, code: TARE_NOT_CONFIRMED, step: weigh, evidence: {checkpoint: mass_nacl}}
+  - {t: 40, level: OK,   code: TARE_CONFIRMED,     step: weigh}
+  - {t: 45, level: OK,   code: CHECKPOINT_MET,     step: weigh, evidence: {checkpoint: mass_nacl}}
+  - {t: 50, level: OK,   code: REAGENT_ACCEPTED,   step: weigh}
+  - {t: 55, level: WARN, code: TARE_NOT_CONFIRMED, step: weigh, evidence: {checkpoint: mass_kcl}}

@@ -1,0 +1,26 @@
+name: no_operator
+description: >
+  Going back from the first step, trying to start without a badge, identifying the operator, and a
+  second person's badge appearing later. Verdicts carry the operator once identified.
+protocol: ../../protocols/pbs_1x_1L.yaml
+inventory: ../../protocols/demo_labels.yaml
+today: 2026-11-30
+events:
+  - {t: 0,  type: user_back}
+  - {t: 1,  type: ppe_observed, item: gloves,   present: true, confidence: 0.9}
+  - {t: 2,  type: ppe_observed, item: lab_coat, present: true, confidence: 0.9}
+  - {t: 3,  type: ppe_observed, item: goggles,  present: true, confidence: 0.9}
+  - {t: 5,  type: user_next}
+  - {t: 8,  type: qr_scanned, label: OP_0001}
+  - {t: 10, type: user_next}
+  - {t: 12, type: qr_scanned, label: OP_0002}
+  - {t: 13, type: qr_scanned, label: OP_0001}
+expected:
+  - {t: 0,  level: WARN, code: NO_PREVIOUS_STEP,      step: operator_id, operator: null}
+  - {t: 1,  level: OK,   code: PPE_CONFIRMED,         step: operator_id}
+  - {t: 2,  level: OK,   code: PPE_CONFIRMED,         step: operator_id}
+  - {t: 3,  level: OK,   code: PPE_CONFIRMED,         step: operator_id}
+  - {t: 5,  level: STOP, code: CHECKPOINT_INCOMPLETE, step: operator_id, operator: null, evidence: {missing_records: [operator]}}
+  - {t: 8,  level: OK,   code: OPERATOR_IDENTIFIED,   step: operator_id, operator: OP-0001}
+  - {t: 10, level: OK,   code: STEP_ADVANCED,         step: operator_id, operator: OP-0001}
+  - {t: 12, level: STOP, code: OPERATOR_MISMATCH,     step: ppe_check, operator: OP-0001, evidence: {scanned: OP-0002}}

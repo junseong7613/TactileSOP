@@ -1,0 +1,22 @@
+name: product_label
+description: >
+  At the label step a label printed for another operator and a label from yesterday are rejected; a
+  calibration label scanned here is unexpected. The protocol completes only with a matching label.
+protocol: ../../protocols/pbs_1x_1L.yaml
+inventory: ../../protocols/demo_labels.yaml
+today: 2026-11-30
+prelude: preludes/ready_to_label.yaml
+events:
+  - {t: 350, type: qr_scanned, label: PBS_261130_02}
+  - {t: 352, type: qr_scanned, label: PBS_261129_01}
+  - {t: 354, type: qr_scanned, label: CAL_PHM01_2611}
+  - {t: 356, type: user_next}
+  - {t: 360, type: qr_scanned, label: PBS_261130_01}
+  - {t: 370, type: user_next}
+expected:
+  - {t: 350, level: STOP, code: PRODUCT_LABEL_MISMATCH,  step: label, evidence: {mismatched: [operator]}}
+  - {t: 352, level: STOP, code: PRODUCT_LABEL_MISMATCH,  step: label, evidence: {mismatched: [prep_date]}}
+  - {t: 354, level: WARN, code: UNEXPECTED_QR,           step: label}
+  - {t: 356, level: STOP, code: CHECKPOINT_INCOMPLETE,   step: label, evidence: {missing_records: [product]}}
+  - {t: 360, level: OK,   code: PRODUCT_LABEL_CONFIRMED, step: label, operator: OP-0001}
+  - {t: 370, level: OK,   code: PROTOCOL_COMPLETE,       step: label}

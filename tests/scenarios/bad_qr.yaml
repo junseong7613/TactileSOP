@@ -1,0 +1,17 @@
+name: bad_qr
+description: >
+  Unreadable, tampered and incomplete QR payloads during weighing, then a product label scanned far too early.
+protocol: ../../protocols/pbs_1x_1L.yaml
+inventory: ../../protocols/demo_labels.yaml
+today: 2026-11-30
+prelude: preludes/ready_to_weigh.yaml
+events:
+  - {t: 30, type: reagent_scanned, payload: "hello world"}
+  - {t: 32, type: reagent_scanned, payload: "TSOP1|id=NACL|name=Sodium chloride|lot=L2611|exp=2027-06-30|grade=ACS|ck=00000000"}
+  - {t: 34, type: reagent_scanned, payload: "TSOP1|id=NACL|name=Sodium chloride|lot=L2611|exp=2027-06-30"}
+  - {t: 36, type: qr_scanned, label: PBS_261130_01}
+expected:
+  - {t: 30, level: WARN, code: QR_PARSE_ERROR,       step: weigh}
+  - {t: 32, level: WARN, code: QR_CHECKSUM_MISMATCH, step: weigh}
+  - {t: 34, level: WARN, code: QR_FIELD_MISSING,     step: weigh, evidence: {detail: "missing field: ck"}}
+  - {t: 36, level: STOP, code: STEP_OUT_OF_ORDER,    step: weigh, evidence: {belongs_to: label}}

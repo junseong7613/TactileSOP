@@ -2,15 +2,19 @@
 #
 # DEMO ONLY: this project never guides work with real hazardous chemicals. Demos and data
 # collection use safe substitutes (table salt, sugar, water, kitchen scale) in bottles with printed
-# labels and QR codes (see protocols/demo_reagents.yaml and scripts/make_labels.py).
+# labels and QR codes (see protocols/demo_labels.yaml and scripts/make_labels.py).
 # Tolerances are demo values chosen around a 0.01 g kitchen scale; they are not validated lab limits.
 #
 # Step order is strict (prerequisites). Inside a step, scans and checkpoints may happen in any order.
 id: pbs_1x_1L
 title: 1X PBS, 1 L
-version: "1.0"
+version: "1.1"
+product: 1X PBS
 settings:
   ppe_min_confidence: 0.5
+  # Fixed front camera today; with a wearable camera only gloves stay visible during work.
+  ppe_check: {gloves: continuous, lab_coat: start_only, goggles: start_only}
+  zero_threshold_g: 0.02
 
 reagents:
   - {id: NACL,    name: Sodium chloride,               demo_substitute: table salt}
@@ -22,8 +26,13 @@ reagents:
   - {id: NAOH,    name: Sodium hydroxide 1 M,          demo_substitute: water (labelled)}
 
 steps:
+  - id: operator_id
+    title: Scan operator badge
+    required_records: [operator]
+
   - id: ppe_check
     title: Put on PPE
+    prerequisites: [operator_id]
     required_ppe: [gloves, lab_coat, goggles]
 
   - id: reagent_check
@@ -35,15 +44,15 @@ steps:
 
   - id: weigh
     title: Weigh salts
-    note: Scan a bottle, then weigh it. Salts may be weighed in any order.
+    note: For each salt, scan the bottle, tare the scale (reads ~0 g), then weigh. Salts may be weighed in any order.
     prerequisites: [reagent_check]
     required_ppe: [gloves, lab_coat, goggles]
     allowed_reagents: [NACL, KCL, NA2HPO4, KH2PO4]
     checkpoints:
-      - {id: mass_nacl,    quantity: mass, target: 8.00, tolerance: 0.05, unit: g, reagent_id: NACL,    source: scale}
-      - {id: mass_kcl,     quantity: mass, target: 0.20, tolerance: 0.02, unit: g, reagent_id: KCL,     source: scale}
-      - {id: mass_na2hpo4, quantity: mass, target: 1.44, tolerance: 0.03, unit: g, reagent_id: NA2HPO4, source: scale}
-      - {id: mass_kh2po4,  quantity: mass, target: 0.24, tolerance: 0.02, unit: g, reagent_id: KH2PO4,  source: scale}
+      - {id: mass_nacl,    quantity: mass, target: 8.00, tolerance: 0.05, unit: g, reagent_id: NACL,    source: scale, tare_required: true}
+      - {id: mass_kcl,     quantity: mass, target: 0.20, tolerance: 0.02, unit: g, reagent_id: KCL,     source: scale, tare_required: true}
+      - {id: mass_na2hpo4, quantity: mass, target: 1.44, tolerance: 0.03, unit: g, reagent_id: NA2HPO4, source: scale, tare_required: true}
+      - {id: mass_kh2po4,  quantity: mass, target: 0.24, tolerance: 0.02, unit: g, reagent_id: KH2PO4,  source: scale, tare_required: true}
 
   - id: dissolve
     title: Dissolve in about 800 mL water
@@ -56,13 +65,22 @@ steps:
     time:
       min_wait_s: 120   # stir until fully dissolved
 
+  - id: ph_meter_check
+    title: Check pH meter calibration
+    note: Scan the calibration label on the pH meter.
+    prerequisites: [dissolve]
+    required_ppe: [gloves, lab_coat, goggles]
+    required_records: [calibration]
+    calibration_equipment_type: ph_meter
+
   - id: ph_adjust
     title: Adjust pH to 7.4
-    prerequisites: [dissolve]
+    prerequisites: [ph_meter_check]
     required_ppe: [gloves, lab_coat, goggles]
     allowed_reagents: [HCL, NAOH]
     checkpoints:
       - {id: ph_final, quantity: pH, target: 7.40, tolerance: 0.05, unit: pH, source: ph_meter}
+    overshoot_guard: {reagents: [HCL, NAOH], max_switches: 1}
 
   - id: bring_to_volume
     title: Bring to 1 L with water
@@ -72,9 +90,19 @@ steps:
     checkpoints:
       - {id: vol_final, quantity: volume, target: 1000, tolerance: 5, unit: mL, source: manual}
 
+  - id: mix
+    title: Mix well
+    note: Invert or stir, then confirm with "next".
+    prerequisites: [bring_to_volume]
+    required_ppe: [gloves, lab_coat, goggles]
+    time:
+      min_wait_s: 30
+
   - id: label
     title: Label the bottle
-    prerequisites: [bring_to_volume]
+    note: Scan the product label after attaching it. Operator and preparation date must match this session.
+    prerequisites: [mix]
     required_ppe: [lab_coat]
+    required_records: [product]
     time:
       max_hold_s: 3600  # an unlabelled container should not be left for more than 1 h

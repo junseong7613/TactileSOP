@@ -1,0 +1,16 @@
+name: max_hold
+description: The filled bottle is left unlabelled for more than 1 h; warned once, then labelled and completed.
+protocol: ../../protocols/pbs_1x_1L.yaml
+inventory: ../../protocols/demo_labels.yaml
+today: 2026-11-30
+prelude: preludes/ready_to_label.yaml
+events:
+  - {t: 3940, type: timer_tick}
+  - {t: 3941, type: timer_tick}
+  - {t: 4000, type: timer_tick}
+  - {t: 4010, type: qr_scanned, label: PBS_261130_01}
+  - {t: 4020, type: user_next}
+expected:
+  - {t: 3941, level: WARN, code: MAX_HOLD_EXCEEDED,       step: label, evidence: {max_hold_s: 3600}}
+  - {t: 4010, level: OK,   code: PRODUCT_LABEL_CONFIRMED, step: label}
+  - {t: 4020, level: OK,   code: PROTOCOL_COMPLETE,       step: label}

@@ -1,0 +1,42 @@
+name: transfer_keeps_pass
+description: >
+  Review fix 1. Weigh NaCl, transfer it (scale returns to ~0 g, with noise), place an empty boat before
+  scanning the next bottle, then weigh the rest. The NaCl pass must survive all of it.
+protocol: ../../protocols/pbs_1x_1L.yaml
+inventory: ../../protocols/demo_labels.yaml
+today: 2026-11-30
+prelude: preludes/ready_to_weigh.yaml
+events:
+  - {t: 30, type: reagent_scanned, label: NACL_L2611}
+  - {t: 32, type: display_reading, value: 0.00, unit: g, source: scale}
+  - {t: 40, type: display_reading, value: 8.01, unit: g, source: scale}
+  - {t: 45, type: display_reading, value: 0.00, unit: g, source: scale}
+  - {t: 46, type: display_reading, value: 0.004, unit: g, source: scale}
+  - {t: 48, type: display_reading, value: 1.25, unit: g, source: scale}
+  - {t: 50, type: reagent_scanned, label: KCL_L2610}
+  - {t: 52, type: display_reading, value: 0.00, unit: g, source: scale}
+  - {t: 55, type: display_reading, value: 0.20, unit: g, source: scale}
+  - {t: 57, type: reagent_scanned, label: NA2HPO4_L2609}
+  - {t: 58, type: display_reading, value: 0.00, unit: g, source: scale}
+  - {t: 60, type: display_reading, value: 1.44, unit: g, source: scale}
+  - {t: 62, type: reagent_scanned, label: KH2PO4_L2612}
+  - {t: 63, type: display_reading, value: 0.00, unit: g, source: scale}
+  - {t: 65, type: display_reading, value: 0.24, unit: g, source: scale}
+  - {t: 70, type: user_next}
+expected:
+  - {t: 30, level: OK,   code: REAGENT_ACCEPTED,  step: weigh}
+  - {t: 32, level: OK,   code: TARE_CONFIRMED,    step: weigh}
+  - {t: 40, level: OK,   code: CHECKPOINT_MET,    step: weigh, evidence: {checkpoint: mass_nacl}}
+  - {t: 45, level: OK,   code: TRANSFER_RECORDED, step: weigh, evidence: {checkpoint: mass_nacl, context: after_weighing}}
+  - {t: 46, level: OK,   code: TRANSFER_RECORDED, step: weigh, evidence: {checkpoint: mass_nacl}}
+  - {t: 48, level: WARN, code: CHECKPOINT_LOCKED, step: weigh, evidence: {checkpoint: mass_nacl, locked_reading: {value: 8.01, unit: g, source: scale}}}
+  - {t: 50, level: OK,   code: REAGENT_ACCEPTED,  step: weigh}
+  - {t: 52, level: OK,   code: TARE_CONFIRMED,    step: weigh}
+  - {t: 55, level: OK,   code: CHECKPOINT_MET,    step: weigh, evidence: {checkpoint: mass_kcl}}
+  - {t: 57, level: OK,   code: REAGENT_ACCEPTED,  step: weigh}
+  - {t: 58, level: OK,   code: TARE_CONFIRMED,    step: weigh}
+  - {t: 60, level: OK,   code: CHECKPOINT_MET,    step: weigh}
+  - {t: 62, level: OK,   code: REAGENT_ACCEPTED,  step: weigh}
+  - {t: 63, level: OK,   code: TARE_CONFIRMED,    step: weigh}
+  - {t: 65, level: OK,   code: CHECKPOINT_MET,    step: weigh}
+  - {t: 70, level: OK,   code: STEP_ADVANCED,     step: weigh, evidence: {to: dissolve}}

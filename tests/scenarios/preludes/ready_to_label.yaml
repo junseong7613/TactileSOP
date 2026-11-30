@@ -1,0 +1,18 @@
+# pH adjusted, brought to volume, mixed; ends in step `label` (entered at t=340).
+prelude: ready_to_ph.yaml
+events:
+  - {t: 260, type: reagent_scanned, label: HCL_L2608}
+  - {t: 270, type: display_reading, value: 7.41, unit: pH, source: ph_meter}
+  - {t: 280, type: user_next}
+  - {t: 290, type: reagent_scanned, label: WATER_L2611}
+  - {t: 300, type: display_reading, value: 1000, unit: mL, source: manual}
+  - {t: 310, type: user_next}
+  - {t: 340, type: user_next}
+expected:
+  - {t: 260, level: OK, code: REAGENT_ACCEPTED, step: ph_adjust}
+  - {t: 270, level: OK, code: CHECKPOINT_MET,   step: ph_adjust, evidence: {checkpoint: ph_final}}
+  - {t: 280, level: OK, code: STEP_ADVANCED,    step: ph_adjust, evidence: {to: bring_to_volume}}
+  - {t: 290, level: OK, code: REAGENT_ACCEPTED, step: bring_to_volume}
+  - {t: 300, level: OK, code: CHECKPOINT_MET,   step: bring_to_volume, evidence: {checkpoint: vol_final}}
+  - {t: 310, level: OK, code: STEP_ADVANCED,    step: bring_to_volume, evidence: {to: mix}}
+  - {t: 340, level: OK, code: STEP_ADVANCED,    step: mix, evidence: {to: label}}

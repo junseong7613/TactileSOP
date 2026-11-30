@@ -1,0 +1,28 @@
+name: calibration_expired
+description: >
+  At the pH meter check the old (expired) calibration label is scanned, then a scale's label; pH is read
+  before calibration is confirmed. The step completes only after the current pH meter label is scanned.
+protocol: ../../protocols/pbs_1x_1L.yaml
+inventory: ../../protocols/demo_labels.yaml
+today: 2026-11-30
+prelude: preludes/ready_to_dissolve.yaml
+events:
+  - {t: 120, type: reagent_scanned, label: WATER_L2611}
+  - {t: 130, type: display_reading, value: 800, unit: mL, source: manual}
+  - {t: 240, type: user_next}
+  - {t: 242, type: qr_scanned, label: CAL_PHM01_2609}
+  - {t: 244, type: qr_scanned, label: CAL_SCALE01_2611}
+  - {t: 246, type: user_next}
+  - {t: 248, type: display_reading, value: 7.40, unit: pH, source: ph_meter}
+  - {t: 250, type: qr_scanned, label: CAL_PHM01_2611}
+  - {t: 252, type: user_next}
+expected:
+  - {t: 120, level: OK,   code: REAGENT_ACCEPTED,            step: dissolve}
+  - {t: 130, level: OK,   code: CHECKPOINT_MET,              step: dissolve}
+  - {t: 240, level: OK,   code: STEP_ADVANCED,               step: dissolve, evidence: {to: ph_meter_check}}
+  - {t: 242, level: STOP, code: CALIBRATION_EXPIRED,         step: ph_meter_check, evidence: {today: "2026-11-30"}}
+  - {t: 244, level: STOP, code: CALIBRATION_WRONG_EQUIPMENT, step: ph_meter_check, evidence: {expected_equipment_type: ph_meter}}
+  - {t: 246, level: STOP, code: CHECKPOINT_INCOMPLETE,       step: ph_meter_check, evidence: {missing_records: [calibration]}}
+  - {t: 248, level: STOP, code: STEP_OUT_OF_ORDER,           step: ph_meter_check, evidence: {belongs_to: ph_adjust}}
+  - {t: 250, level: OK,   code: CALIBRATION_CONFIRMED,       step: ph_meter_check}
+  - {t: 252, level: OK,   code: STEP_ADVANCED,               step: ph_meter_check, evidence: {to: ph_adjust}}

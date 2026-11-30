@@ -5,18 +5,20 @@ Scenario YAML (paths are relative to the scenario file):
     name: wrong_reagent
     description: ...
     protocol: ../../protocols/pbs_1x_1L.yaml
-    inventory: ../../protocols/demo_reagents.yaml   # label key -> QR payload
+    inventory: ../../protocols/demo_labels.yaml     # label key -> QR payload
     today: 2026-11-30
     prelude: preludes/ready_to_weigh.yaml           # optional; its events/expected come first
     events:
       - {t: 30, type: reagent_scanned, label: SUCROSE_L2605}   # or payload: "<raw QR text>"
+      - {t: 31, type: qr_scanned, label: OP_0001}              # badges, calibration and product labels
       - {t: 35, type: display_reading, value: 8.0, unit: g, source: scale}
     expected:
       - {t: 30, level: STOP, code: WRONG_REAGENT, step: weigh}
       - {t: 35, level: WARN, code: READING_UNATTRIBUTED, step: weigh, evidence: {active_reagent: null}}
 
 `expected` must match the produced verdicts exactly, in order (t, level, code, step);
-`evidence`, when given, must be a subset of the verdict's evidence.
+`evidence`, when given, must be a subset of the verdict's evidence; `operator`, when given, must equal
+the verdict's operator (use null for "not identified yet").
 """
 from __future__ import annotations
 
@@ -27,7 +29,7 @@ from typing import Any
 
 import yaml
 
-from tactilesop.perception.reagent.payload import encode_payload
+from tactilesop.perception.reagent.payload import encode_record
 from tactilesop.protocol.events import Event, parse_event
 from tactilesop.protocol.schema import Protocol, load_protocol
 from tactilesop.rules.engine import RuleEngine, Verdict
@@ -48,9 +50,13 @@ def load_inventory(path: str | Path) -> dict[str, dict]:
         return yaml.safe_load(f)["labels"]
 
 
+LABEL_ONLY_KEYS = ("type", "substitute")  # printed on the label but not part of the QR payload
+
+
 def label_payload(entry: dict) -> str:
-    return encode_payload(entry["id"], entry["name"], str(entry["lot"]), entry["exp"],
-                          grade=entry.get("grade"), conc=entry.get("conc"))
+    fields = {k: (v if not isinstance(v, (int, float)) else str(v)) for k, v in entry.items()
+              if k not in LABEL_ONLY_KEYS}
+    return encode_record(entry.get("type", "reagent"), fields)
 
 
 def _read(path: Path) -> tuple[dict, list[dict], list[dict]]:
@@ -103,6 +109,8 @@ def compare(verdicts: list[Verdict], expected: list[dict[str, Any]]) -> list[str
         if got != want:
             problems.append(f"#{i}: got {got}, expected {want}")
             continue
+        if "operator" in x and v.operator != x["operator"]:
+            problems.append(f"#{i} {v.reason_code}: operator = {v.operator!r}, expected {x['operator']!r}")
         for k, val in (x.get("evidence") or {}).items():
             if v.evidence.get(k) != val:
                 problems.append(f"#{i} {v.reason_code}: evidence[{k!r}] = {v.evidence.get(k)!r}, expected {val!r}")

@@ -23,8 +23,18 @@ class PpeObserved(_Event):
 
 
 class ReagentScanned(_Event):
+    """A QR code was read from a reagent bottle (perception/reagent)."""
     type: Literal["reagent_scanned"] = "reagent_scanned"
     payload: str  # raw QR text; parsed and validated by the engine
+
+
+class QrScanned(_Event):
+    """Any other TactileSOP QR code (operator badge, calibration label, product label).
+
+    The engine handles both scan events the same way: it parses the payload and dispatches on its type.
+    """
+    type: Literal["qr_scanned"] = "qr_scanned"
+    payload: str
 
 
 class DisplayReading(_Event):
@@ -48,7 +58,7 @@ class TimerTick(_Event):
 
 
 Event = Annotated[
-    Union[PpeObserved, ReagentScanned, DisplayReading, UserNext, UserBack, TimerTick],
+    Union[PpeObserved, ReagentScanned, QrScanned, DisplayReading, UserNext, UserBack, TimerTick],
     Field(discriminator="type"),
 ]
 EVENT_ADAPTER: TypeAdapter[Event] = TypeAdapter(Event)

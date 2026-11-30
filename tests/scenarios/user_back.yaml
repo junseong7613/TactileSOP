@@ -1,0 +1,20 @@
+name: user_back
+description: >
+  From dissolve the user goes back to weighing. The reopened step's checkpoints are unlocked, so NaCl can be
+  re-weighed; then the user moves on again.
+protocol: ../../protocols/pbs_1x_1L.yaml
+inventory: ../../protocols/demo_labels.yaml
+today: 2026-11-30
+prelude: preludes/ready_to_dissolve.yaml
+events:
+  - {t: 115, type: user_back}
+  - {t: 118, type: reagent_scanned, label: NACL_L2611}
+  - {t: 119, type: display_reading, value: 0.00, unit: g, source: scale}
+  - {t: 120, type: display_reading, value: 7.99, unit: g, source: scale}
+  - {t: 125, type: user_next}
+expected:
+  - {t: 115, level: OK, code: STEP_BACK,        step: dissolve, evidence: {from: dissolve, to: weigh}}
+  - {t: 118, level: OK, code: REAGENT_ACCEPTED, step: weigh}
+  - {t: 119, level: OK, code: TARE_CONFIRMED,   step: weigh}
+  - {t: 120, level: OK, code: CHECKPOINT_MET,   step: weigh, evidence: {checkpoint: mass_nacl, reading: {value: 7.99, unit: g, source: scale}}}
+  - {t: 125, level: OK, code: STEP_ADVANCED,    step: weigh, evidence: {to: dissolve}}

@@ -3,12 +3,13 @@
 Design:
 - Steps are strictly ordered: a step can start only after all of its prerequisites are complete,
   and prerequisites may only refer to earlier steps.
-- Inside a step, actions are unordered: reagent scans and checkpoints may happen in any order
+- Inside a step, actions are unordered: scans and checkpoints may happen in any order
   (fine-grained operations vary between operators, cf. FineBio).
 """
 from __future__ import annotations
 
 from pathlib import Path
+from typing import Literal
 
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, model_validator
@@ -21,6 +22,8 @@ UNIT_DIMENSIONS: dict[str, str] = {
     "degC": "temperature",
 }
 PPE_ITEMS = ("gloves", "lab_coat", "goggles")
+RECORD_KINDS = ("operator", "calibration", "product")
+PpeMode = Literal["start_only", "continuous"]
 
 
 class _Strict(BaseModel):
@@ -42,6 +45,7 @@ class Checkpoint(_Strict):
     unit: str
     reagent_id: str | None = None      # mass checkpoints are bound to the reagent being weighed
     source: str | None = None          # expected source, e.g. "scale", "ph_meter", "manual"
+    tare_required: bool = False        # a near-zero reading (tare) must precede the value (grams only)
 
     @property
     def dimension(self) -> str:
@@ -51,6 +55,8 @@ class Checkpoint(_Strict):
     def _known_unit(self) -> "Checkpoint":
         if self.unit not in UNIT_DIMENSIONS:
             raise ValueError(f"checkpoint {self.id}: unknown unit {self.unit!r}")
+        if self.tare_required and self.unit != "g":
+            raise ValueError(f"checkpoint {self.id}: tare_required needs unit g")
         return self
 
 
@@ -65,6 +71,12 @@ class TimeConstraint(_Strict):
         return self
 
 
+class OvershootGuard(_Strict):
+    """Warn when use switches back and forth between opposing reagents (e.g. acid/base) too often."""
+    reagents: list[str] = Field(min_length=2)
+    max_switches: int = Field(default=1, ge=0)
+
+
 class Step(_Strict):
     id: str
     title: str
@@ -72,8 +84,11 @@ class Step(_Strict):
     required_ppe: list[str] = []
     allowed_reagents: list[str] = []
     required_scans: list[str] = []     # reagents that must be scanned (identity + expiry) before completing the step
+    required_records: list[Literal["operator", "calibration", "product"]] = []  # non-reagent QR records
+    calibration_equipment_type: str | None = None  # required when "calibration" is in required_records
     checkpoints: list[Checkpoint] = []
     time: TimeConstraint | None = None
+    overshoot_guard: OvershootGuard | None = None
     note: str | None = None
 
     @model_validator(mode="after")
@@ -81,10 +96,18 @@ class Step(_Strict):
         for r in self.required_scans:
             if r not in self.allowed_reagents:
                 raise ValueError(f"step {self.id}: required scan {r} is not in allowed_reagents")
+        if ("calibration" in self.required_records) != (self.calibration_equipment_type is not None):
+            raise ValueError(f"step {self.id}: calibration record and calibration_equipment_type go together")
+        if self.overshoot_guard:
+            for r in self.overshoot_guard.reagents:
+                if r not in self.allowed_reagents:
+                    raise ValueError(f"step {self.id}: overshoot_guard reagent {r} not allowed")
         by_dim: dict[str, list[Checkpoint]] = {}
         for cp in self.checkpoints:
             if cp.reagent_id is not None and cp.reagent_id not in self.allowed_reagents:
                 raise ValueError(f"step {self.id}: checkpoint {cp.id} reagent {cp.reagent_id} not allowed")
+            if cp.tare_required and cp.reagent_id is None:
+                raise ValueError(f"step {self.id}: checkpoint {cp.id} tare_required needs reagent_id")
             by_dim.setdefault(cp.dimension, []).append(cp)
         # Readings are attributed by dimension (and by active reagent for reagent-bound checkpoints),
         # so each dimension must be unambiguous within a step.
@@ -104,12 +127,23 @@ class Step(_Strict):
 
 class Settings(_Strict):
     ppe_min_confidence: float = Field(default=0.5, ge=0, le=1)
+    # When each PPE item is checked. start_only: confirmed once at the start, later observations are ignored
+    # (a wearable camera cannot see the coat or goggles). continuous: checked during the whole procedure.
+    ppe_check: dict[str, PpeMode] = {"gloves": "continuous", "lab_coat": "start_only", "goggles": "start_only"}
+    zero_threshold_g: float = Field(default=0.02, gt=0)  # |reading| below this counts as zero (tare/transfer)
+
+    @model_validator(mode="after")
+    def _ppe_items(self) -> "Settings":
+        if set(self.ppe_check) != set(PPE_ITEMS):
+            raise ValueError(f"ppe_check must list exactly {list(PPE_ITEMS)}")
+        return self
 
 
 class Protocol(_Strict):
     id: str
     title: str
     version: str
+    product: str | None = None         # product name expected on the final product label
     note: str | None = None
     settings: Settings = Settings()
     reagents: list[Reagent]

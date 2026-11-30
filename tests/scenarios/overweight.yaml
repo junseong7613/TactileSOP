@@ -1,32 +1,42 @@
 name: overweight
 description: Too much NaCl is weighed; the step is blocked until the mass is corrected.
 protocol: ../../protocols/pbs_1x_1L.yaml
-inventory: ../../protocols/demo_reagents.yaml
+inventory: ../../protocols/demo_labels.yaml
 today: 2026-11-30
 prelude: preludes/ready_to_weigh.yaml
 events:
   - {t: 30, type: reagent_scanned, label: NACL_L2611}
+  - {t: 32, type: display_reading, value: 0.00, unit: g, source: scale}
   - {t: 40, type: display_reading, value: 8.60, unit: g, source: scale}
   - {t: 45, type: reagent_scanned, label: KCL_L2610}
+  - {t: 46, type: display_reading, value: 0.00, unit: g, source: scale}
   - {t: 50, type: display_reading, value: 0.20, unit: g, source: scale}
   - {t: 55, type: reagent_scanned, label: NA2HPO4_L2609}
+  - {t: 56, type: display_reading, value: 0.00, unit: g, source: scale}
   - {t: 60, type: display_reading, value: 1.44, unit: g, source: scale}
   - {t: 65, type: reagent_scanned, label: KH2PO4_L2612}
+  - {t: 66, type: display_reading, value: 0.00, unit: g, source: scale}
   - {t: 70, type: display_reading, value: 0.24, unit: g, source: scale}
   - {t: 75, type: user_next}
   - {t: 80, type: reagent_scanned, label: NACL_L2611}
+  - {t: 82, type: display_reading, value: 0.00, unit: g, source: scale}
   - {t: 85, type: display_reading, value: 8.03, unit: g, source: scale}
   - {t: 90, type: user_next}
 expected:
   - {t: 30, level: OK,   code: REAGENT_ACCEPTED,      step: weigh}
+  - {t: 32, level: OK,   code: TARE_CONFIRMED,        step: weigh}
   - {t: 40, level: WARN, code: VALUE_OUT_OF_RANGE,    step: weigh, evidence: {checkpoint: mass_nacl, direction: over, deviation: 0.6}}
   - {t: 45, level: OK,   code: REAGENT_ACCEPTED,      step: weigh}
+  - {t: 46, level: OK,   code: TARE_CONFIRMED,        step: weigh}
   - {t: 50, level: OK,   code: CHECKPOINT_MET,        step: weigh}
   - {t: 55, level: OK,   code: REAGENT_ACCEPTED,      step: weigh}
+  - {t: 56, level: OK,   code: TARE_CONFIRMED,        step: weigh}
   - {t: 60, level: OK,   code: CHECKPOINT_MET,        step: weigh}
   - {t: 65, level: OK,   code: REAGENT_ACCEPTED,      step: weigh}
+  - {t: 66, level: OK,   code: TARE_CONFIRMED,        step: weigh}
   - {t: 70, level: OK,   code: CHECKPOINT_MET,        step: weigh}
   - {t: 75, level: STOP, code: CHECKPOINT_INCOMPLETE, step: weigh, evidence: {missing_checkpoints: [mass_nacl]}}
   - {t: 80, level: OK,   code: REAGENT_ACCEPTED,      step: weigh}
+  - {t: 82, level: OK,   code: TARE_CONFIRMED,        step: weigh}
   - {t: 85, level: OK,   code: CHECKPOINT_MET,        step: weigh, evidence: {checkpoint: mass_nacl}}
   - {t: 90, level: OK,   code: STEP_ADVANCED,         step: weigh, evidence: {to: dissolve}}

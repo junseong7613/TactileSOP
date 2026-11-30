@@ -1,0 +1,14 @@
+# Dissolved (min wait met) and pH meter calibration confirmed; ends in step `ph_adjust` (entered at t=250).
+prelude: ready_to_dissolve.yaml
+events:
+  - {t: 120, type: reagent_scanned, label: WATER_L2611}
+  - {t: 130, type: display_reading, value: 800, unit: mL, source: manual}
+  - {t: 240, type: user_next}
+  - {t: 245, type: qr_scanned, label: CAL_PHM01_2611}
+  - {t: 250, type: user_next}
+expected:
+  - {t: 120, level: OK, code: REAGENT_ACCEPTED,      step: dissolve}
+  - {t: 130, level: OK, code: CHECKPOINT_MET,        step: dissolve, evidence: {checkpoint: vol_initial}}
+  - {t: 240, level: OK, code: STEP_ADVANCED,         step: dissolve, evidence: {to: ph_meter_check}}
+  - {t: 245, level: OK, code: CALIBRATION_CONFIRMED, step: ph_meter_check}
+  - {t: 250, level: OK, code: STEP_ADVANCED,         step: ph_meter_check, evidence: {to: ph_adjust}}
