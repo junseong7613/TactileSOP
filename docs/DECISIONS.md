@@ -46,3 +46,25 @@ Licenses
 - MobileNetV2 ONNX (onnx/models), benchmark only: Apache-2.0.
 - Caution: Ultralytics YOLO (v5/v8/11) is AGPL-3.0. Prefer Apache/MIT detectors for PPE (e.g. YOLOX, RT-DETR, PicoDet);
   decide in Phase 2.
+
+## 2026-11-30 — Phase 1: protocol schema, rule engine, simulator
+1. QR payload `TSOP1|key=value|...|ck=<CRC-32>` (docs/QR_SPEC.md). The CRC catches truncation and editing, not forgery.
+   Three distinct reason codes: QR_PARSE_ERROR, QR_CHECKSUM_MISMATCH, QR_FIELD_MISSING (all WARN, rescan).
+2. Protocol YAML validated by pydantic (`extra=forbid`). Steps are strictly ordered via prerequisites that must be
+   earlier steps; inside a step, scans and checkpoints are unordered (fine-grained order varies, cf. FineBio).
+3. Readings are attributed by unit dimension; mass checkpoints are bound to the reagent scanned last in the step.
+   The schema rejects steps where this would be ambiguous. Units must match exactly (mg vs g -> UNIT_MISMATCH),
+   no silent conversion, so the operator fixes the display instead of the system guessing.
+4. Levels: OK / WARN (correctable, continue after fixing) / STOP (stop now; `user_next` is refused).
+   The `user_next` gate reports every failing condition at once in a fixed order.
+5. PPE verdicts only on state change and above `ppe_min_confidence` (0.5), to avoid per-frame floods.
+6. The engine has no clock: `today` is injected (expiry) and times come from event `ts`. Verified by running each
+   scenario three times and comparing the JSON output (tests/test_scenarios.py).
+7. Rule metadata (rule_id, version, reason code, level, guidance class) lives in one table in engine.py;
+   docs/RULES.md is checked against it by tests/test_rules_doc.py.
+8. PBS tolerances (e.g. NaCl 8.00 ± 0.05 g, pH 7.40 ± 0.05) are demo values for a 0.01 g kitchen scale,
+   not validated lab limits. Demo labels say "DEMO SUBSTITUTE" and "Not a real reagent"; no company names.
+9. Readings are assumed to be stable values; detecting a settled display is the display module's job (Phase 2).
+
+Result: 8 scenarios (normal, wrong reagent, expired lot, missing gloves, overweight, step skip, pH out of range,
+short wait) match their expected verdicts exactly; 80 pytest tests pass.

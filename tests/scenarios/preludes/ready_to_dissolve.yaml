@@ -1,0 +1,23 @@
+# All salts weighed within tolerance, in a different order than listed (free order inside a step).
+# Ends in step `dissolve` (entered at t=110).
+prelude: ready_to_weigh.yaml
+events:
+  - {t: 30,  type: reagent_scanned, label: KCL_L2610}
+  - {t: 40,  type: display_reading, value: 0.21, unit: g, source: scale}
+  - {t: 50,  type: reagent_scanned, label: NACL_L2611}
+  - {t: 60,  type: display_reading, value: 8.02, unit: g, source: scale}
+  - {t: 70,  type: reagent_scanned, label: KH2PO4_L2612}
+  - {t: 80,  type: display_reading, value: 0.24, unit: g, source: scale}
+  - {t: 90,  type: reagent_scanned, label: NA2HPO4_L2609}
+  - {t: 100, type: display_reading, value: 1.43, unit: g, source: scale}
+  - {t: 110, type: user_next}
+expected:
+  - {t: 30,  level: OK, code: REAGENT_ACCEPTED, step: weigh}
+  - {t: 40,  level: OK, code: CHECKPOINT_MET,   step: weigh, evidence: {checkpoint: mass_kcl}}
+  - {t: 50,  level: OK, code: REAGENT_ACCEPTED, step: weigh}
+  - {t: 60,  level: OK, code: CHECKPOINT_MET,   step: weigh, evidence: {checkpoint: mass_nacl}}
+  - {t: 70,  level: OK, code: REAGENT_ACCEPTED, step: weigh}
+  - {t: 80,  level: OK, code: CHECKPOINT_MET,   step: weigh, evidence: {checkpoint: mass_kh2po4}}
+  - {t: 90,  level: OK, code: REAGENT_ACCEPTED, step: weigh}
+  - {t: 100, level: OK, code: CHECKPOINT_MET,   step: weigh, evidence: {checkpoint: mass_na2hpo4}}
+  - {t: 110, level: OK, code: STEP_ADVANCED,    step: weigh, evidence: {to: dissolve}}

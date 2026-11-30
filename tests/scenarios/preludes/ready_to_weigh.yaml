@@ -1,0 +1,21 @@
+# PPE confirmed and all four salts scanned; ends in step `weigh` (entered at t=20).
+events:
+  - {t: 0,  type: ppe_observed, item: gloves,   present: true, confidence: 0.9}
+  - {t: 1,  type: ppe_observed, item: lab_coat, present: true, confidence: 0.9}
+  - {t: 2,  type: ppe_observed, item: goggles,  present: true, confidence: 0.9}
+  - {t: 5,  type: user_next}
+  - {t: 10, type: reagent_scanned, label: NACL_L2611}
+  - {t: 12, type: reagent_scanned, label: KCL_L2610}
+  - {t: 14, type: reagent_scanned, label: NA2HPO4_L2609}
+  - {t: 16, type: reagent_scanned, label: KH2PO4_L2612}
+  - {t: 20, type: user_next}
+expected:
+  - {t: 0,  level: OK, code: PPE_CONFIRMED,    step: ppe_check}
+  - {t: 1,  level: OK, code: PPE_CONFIRMED,    step: ppe_check}
+  - {t: 2,  level: OK, code: PPE_CONFIRMED,    step: ppe_check}
+  - {t: 5,  level: OK, code: STEP_ADVANCED,    step: ppe_check, evidence: {from: ppe_check, to: reagent_check}}
+  - {t: 10, level: OK, code: REAGENT_ACCEPTED, step: reagent_check}
+  - {t: 12, level: OK, code: REAGENT_ACCEPTED, step: reagent_check}
+  - {t: 14, level: OK, code: REAGENT_ACCEPTED, step: reagent_check}
+  - {t: 16, level: OK, code: REAGENT_ACCEPTED, step: reagent_check}
+  - {t: 20, level: OK, code: STEP_ADVANCED,    step: reagent_check, evidence: {to: weigh}}

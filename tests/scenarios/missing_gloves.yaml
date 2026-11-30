@@ -1,0 +1,25 @@
+name: missing_gloves
+description: No gloves at the start; a low-confidence observation is ignored; gloves are taken off mid-procedure.
+protocol: ../../protocols/pbs_1x_1L.yaml
+inventory: ../../protocols/demo_reagents.yaml
+today: 2026-11-30
+events:
+  - {t: 0,  type: ppe_observed, item: gloves,   present: false, confidence: 0.9}
+  - {t: 1,  type: ppe_observed, item: lab_coat, present: true,  confidence: 0.9}
+  - {t: 2,  type: ppe_observed, item: goggles,  present: true,  confidence: 0.9}
+  - {t: 5,  type: user_next}
+  - {t: 8,  type: ppe_observed, item: gloves,   present: true,  confidence: 0.3}
+  - {t: 10, type: ppe_observed, item: gloves,   present: true,  confidence: 0.9}
+  - {t: 12, type: user_next}
+  - {t: 15, type: ppe_observed, item: gloves,   present: false, confidence: 0.8}
+  - {t: 16, type: ppe_observed, item: gloves,   present: false, confidence: 0.8}
+  - {t: 20, type: ppe_observed, item: gloves,   present: true,  confidence: 0.9}
+expected:
+  - {t: 0,  level: STOP, code: PPE_MISSING,   step: ppe_check, evidence: {items: [gloves]}}
+  - {t: 1,  level: OK,   code: PPE_CONFIRMED, step: ppe_check}
+  - {t: 2,  level: OK,   code: PPE_CONFIRMED, step: ppe_check}
+  - {t: 5,  level: STOP, code: PPE_MISSING,   step: ppe_check, evidence: {items: [gloves]}}
+  - {t: 10, level: OK,   code: PPE_CONFIRMED, step: ppe_check}
+  - {t: 12, level: OK,   code: STEP_ADVANCED, step: ppe_check}
+  - {t: 15, level: STOP, code: PPE_MISSING,   step: reagent_check, evidence: {items: [gloves]}}
+  - {t: 20, level: OK,   code: PPE_CONFIRMED, step: reagent_check}

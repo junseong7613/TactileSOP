@@ -54,5 +54,6 @@ webcam → perception(역할별)
 - Phase 5: 절제 실험과 README·문서화
 
 ## 현재 상태
-- Phase 0 완료 (2026-11-30). 결과와 결정은 docs/DECISIONS.md. 웹캠 실물 OCR 측정은 Phase 2로 연기
-- 다음: Phase 1 (프로토콜 스키마 + 규칙 엔진 + 시뮬레이션 이벤트 테스트)
+- Phase 0 완료 (2026-11-30). 웹캠 실물 OCR 측정은 Phase 2로 연기
+- Phase 1 완료 (2026-11-30). QR 규격(docs/QR_SPEC.md), 프로토콜 스키마, 규칙 엔진(docs/RULES.md), 시뮬레이터, 라벨 생성기. 시나리오 8개, pytest 80개 통과
+- 다음: Phase 2 (reagent 모듈부터: 웹캠 QR → reagent_scanned 이벤트, OCR 교차 확인, 정확도·지연 측정)

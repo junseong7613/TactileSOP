@@ -1,0 +1,80 @@
+# 1X PBS, 1 L (NaCl 8 g, KCl 0.2 g, Na2HPO4 1.44 g, KH2PO4 0.24 g; pH 7.4)
+#
+# DEMO ONLY: this project never guides work with real hazardous chemicals. Demos and data
+# collection use safe substitutes (table salt, sugar, water, kitchen scale) in bottles with printed
+# labels and QR codes (see protocols/demo_reagents.yaml and scripts/make_labels.py).
+# Tolerances are demo values chosen around a 0.01 g kitchen scale; they are not validated lab limits.
+#
+# Step order is strict (prerequisites). Inside a step, scans and checkpoints may happen in any order.
+id: pbs_1x_1L
+title: 1X PBS, 1 L
+version: "1.0"
+settings:
+  ppe_min_confidence: 0.5
+
+reagents:
+  - {id: NACL,    name: Sodium chloride,               demo_substitute: table salt}
+  - {id: KCL,     name: Potassium chloride,            demo_substitute: table salt (second bottle)}
+  - {id: NA2HPO4, name: Disodium hydrogen phosphate,   demo_substitute: sugar}
+  - {id: KH2PO4,  name: Potassium dihydrogen phosphate, demo_substitute: sugar (second bottle)}
+  - {id: WATER,   name: Purified water,                demo_substitute: tap water}
+  - {id: HCL,     name: Hydrochloric acid 1 M,         demo_substitute: water (labelled)}
+  - {id: NAOH,    name: Sodium hydroxide 1 M,          demo_substitute: water (labelled)}
+
+steps:
+  - id: ppe_check
+    title: Put on PPE
+    required_ppe: [gloves, lab_coat, goggles]
+
+  - id: reagent_check
+    title: Check reagents (identity and expiry)
+    prerequisites: [ppe_check]
+    required_ppe: [gloves, lab_coat, goggles]
+    allowed_reagents: [NACL, KCL, NA2HPO4, KH2PO4]
+    required_scans: [NACL, KCL, NA2HPO4, KH2PO4]
+
+  - id: weigh
+    title: Weigh salts
+    note: Scan a bottle, then weigh it. Salts may be weighed in any order.
+    prerequisites: [reagent_check]
+    required_ppe: [gloves, lab_coat, goggles]
+    allowed_reagents: [NACL, KCL, NA2HPO4, KH2PO4]
+    checkpoints:
+      - {id: mass_nacl,    quantity: mass, target: 8.00, tolerance: 0.05, unit: g, reagent_id: NACL,    source: scale}
+      - {id: mass_kcl,     quantity: mass, target: 0.20, tolerance: 0.02, unit: g, reagent_id: KCL,     source: scale}
+      - {id: mass_na2hpo4, quantity: mass, target: 1.44, tolerance: 0.03, unit: g, reagent_id: NA2HPO4, source: scale}
+      - {id: mass_kh2po4,  quantity: mass, target: 0.24, tolerance: 0.02, unit: g, reagent_id: KH2PO4,  source: scale}
+
+  - id: dissolve
+    title: Dissolve in about 800 mL water
+    prerequisites: [weigh]
+    required_ppe: [gloves, lab_coat, goggles]
+    allowed_reagents: [WATER]
+    required_scans: [WATER]
+    checkpoints:
+      - {id: vol_initial, quantity: volume, target: 800, tolerance: 50, unit: mL, source: manual}
+    time:
+      min_wait_s: 120   # stir until fully dissolved
+
+  - id: ph_adjust
+    title: Adjust pH to 7.4
+    prerequisites: [dissolve]
+    required_ppe: [gloves, lab_coat, goggles]
+    allowed_reagents: [HCL, NAOH]
+    checkpoints:
+      - {id: ph_final, quantity: pH, target: 7.40, tolerance: 0.05, unit: pH, source: ph_meter}
+
+  - id: bring_to_volume
+    title: Bring to 1 L with water
+    prerequisites: [ph_adjust]
+    required_ppe: [gloves, lab_coat, goggles]
+    allowed_reagents: [WATER]
+    checkpoints:
+      - {id: vol_final, quantity: volume, target: 1000, tolerance: 5, unit: mL, source: manual}
+
+  - id: label
+    title: Label the bottle
+    prerequisites: [bring_to_volume]
+    required_ppe: [lab_coat]
+    time:
+      max_hold_s: 3600  # an unlabelled container should not be left for more than 1 h

@@ -1,0 +1,13 @@
+# Demo reagent inventory: one entry per printed bottle label (scripts/make_labels.py).
+# Bottles contain SAFE SUBSTITUTES only (see `substitute`). Names refer to the protocol's reagents;
+# no real company names. One lot is expired on purpose (as of 2026-11-30) to test the expiry rule.
+labels:
+  NACL_L2611:      {id: NACL,    name: Sodium chloride,                lot: L2611, exp: 2027-06-30, grade: ACS, substitute: table salt}
+  NACL_L2402:      {id: NACL,    name: Sodium chloride,                lot: L2402, exp: 2026-10-31, grade: ACS, substitute: table salt}
+  KCL_L2610:       {id: KCL,     name: Potassium chloride,             lot: L2610, exp: 2027-09-30, grade: ACS, substitute: table salt}
+  NA2HPO4_L2609:   {id: NA2HPO4, name: Disodium hydrogen phosphate,    lot: L2609, exp: 2027-08-31, grade: ACS, substitute: sugar}
+  KH2PO4_L2612:    {id: KH2PO4,  name: Potassium dihydrogen phosphate, lot: L2612, exp: 2027-11-30, grade: ACS, substitute: sugar}
+  WATER_L2611:     {id: WATER,   name: Purified water,                 lot: L2611, exp: 2027-05-31, substitute: tap water}
+  HCL_L2608:       {id: HCL,     name: Hydrochloric acid,              lot: L2608, exp: 2027-02-28, conc: 1 M, substitute: water}
+  NAOH_L2607:      {id: NAOH,    name: Sodium hydroxide,               lot: L2607, exp: 2027-01-31, conc: 1 M, substitute: water}
+  SUCROSE_L2605:   {id: SUCROSE, name: Sucrose,                        lot: L2605, exp: 2027-12-31, substitute: sugar}

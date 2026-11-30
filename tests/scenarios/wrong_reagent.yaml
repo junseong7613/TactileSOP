@@ -1,0 +1,16 @@
+name: wrong_reagent
+description: A bottle that is not in the protocol (sucrose) is picked up during weighing.
+protocol: ../../protocols/pbs_1x_1L.yaml
+inventory: ../../protocols/demo_reagents.yaml
+today: 2026-11-30
+prelude: preludes/ready_to_weigh.yaml
+events:
+  - {t: 30, type: reagent_scanned, label: SUCROSE_L2605}
+  - {t: 35, type: display_reading, value: 8.00, unit: g, source: scale}
+  - {t: 40, type: reagent_scanned, label: NACL_L2611}
+  - {t: 45, type: display_reading, value: 8.00, unit: g, source: scale}
+expected:
+  - {t: 30, level: STOP, code: WRONG_REAGENT,        step: weigh, evidence: {used_in_steps: []}}
+  - {t: 35, level: WARN, code: READING_UNATTRIBUTED, step: weigh, evidence: {active_reagent: null}}
+  - {t: 40, level: OK,   code: REAGENT_ACCEPTED,     step: weigh}
+  - {t: 45, level: OK,   code: CHECKPOINT_MET,       step: weigh, evidence: {checkpoint: mass_nacl}}

@@ -1,0 +1,29 @@
+name: expired_lot
+description: An expired NaCl lot is scanned; the step cannot be completed until a valid lot is scanned.
+protocol: ../../protocols/pbs_1x_1L.yaml
+inventory: ../../protocols/demo_reagents.yaml
+today: 2026-11-30
+events:
+  - {t: 0,  type: ppe_observed, item: gloves,   present: true, confidence: 0.9}
+  - {t: 1,  type: ppe_observed, item: lab_coat, present: true, confidence: 0.9}
+  - {t: 2,  type: ppe_observed, item: goggles,  present: true, confidence: 0.9}
+  - {t: 5,  type: user_next}
+  - {t: 10, type: reagent_scanned, label: NACL_L2402}
+  - {t: 12, type: reagent_scanned, label: KCL_L2610}
+  - {t: 14, type: reagent_scanned, label: NA2HPO4_L2609}
+  - {t: 16, type: reagent_scanned, label: KH2PO4_L2612}
+  - {t: 20, type: user_next}
+  - {t: 25, type: reagent_scanned, label: NACL_L2611}
+  - {t: 30, type: user_next}
+expected:
+  - {t: 0,  level: OK,   code: PPE_CONFIRMED,         step: ppe_check}
+  - {t: 1,  level: OK,   code: PPE_CONFIRMED,         step: ppe_check}
+  - {t: 2,  level: OK,   code: PPE_CONFIRMED,         step: ppe_check}
+  - {t: 5,  level: OK,   code: STEP_ADVANCED,         step: ppe_check}
+  - {t: 10, level: STOP, code: REAGENT_EXPIRED,       step: reagent_check, evidence: {today: "2026-11-30"}}
+  - {t: 12, level: OK,   code: REAGENT_ACCEPTED,      step: reagent_check}
+  - {t: 14, level: OK,   code: REAGENT_ACCEPTED,      step: reagent_check}
+  - {t: 16, level: OK,   code: REAGENT_ACCEPTED,      step: reagent_check}
+  - {t: 20, level: STOP, code: CHECKPOINT_INCOMPLETE, step: reagent_check, evidence: {missing_scans: [NACL]}}
+  - {t: 25, level: OK,   code: REAGENT_ACCEPTED,      step: reagent_check}
+  - {t: 30, level: OK,   code: STEP_ADVANCED,         step: reagent_check, evidence: {to: weigh}}
